@@ -728,9 +728,9 @@ function handleSignOut() {
 
 window.addEventListener('authchange', (e) => {
   const user = e.detail;
-  if (user) {
+  if (user && !document.getElementById('screen-dashboard').classList.contains('active')) {
     handleUserLogin(user);
-  } else if (document.getElementById('screen-dashboard').classList.contains('active')) {
+  } else if (!user && document.getElementById('screen-dashboard').classList.contains('active')) {
     showScreen('login');
   }
 });
@@ -1195,16 +1195,17 @@ function showToast(msg) {
 //  INIT
 // ══════════════════════════════════════════════════════
 window.addEventListener('load', () => {
-  showLoading(true);
-  // Give Firebase module a moment to load; fall back to login screen quickly
-  let resolved = false;
-  window.addEventListener('authchange', () => { resolved = true; }, { once: true });
-  setTimeout(() => {
-    if (!resolved && !window._currentUser) {
-      showLoading(false);
-      showScreen('login');
+  // Show login screen immediately — don't wait for Firebase
+  showLoading(false);
+  showScreen('login');
+
+  // If Firebase loads and finds an existing session, it will fire authchange
+  // and transition to dashboard automatically
+  window.addEventListener('authchange', (e) => {
+    if (e.detail && document.getElementById('screen-login').classList.contains('active')) {
+      handleUserLogin(e.detail);
     }
-  }, 1500);
+  }, { once: true });
 });
 </script>
 </body>
